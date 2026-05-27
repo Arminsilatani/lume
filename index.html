@@ -1,0 +1,174 @@
+<!--
+  ****************************************************
+  *  Author: Armin Silatani
+  *  Date: 2026-05-23
+  *  Version: 1.0.0
+  ****************************************************
+-->
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+
+    <!-- :::::::::::::::::::::::::: META TAGS :::::::::::::::::::::::::: -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- :::::::::::::::::::::::::: SEO META :::::::::::::::::::::::::: -->
+    <title>Epoch Convertor | Lume</title>
+    <meta name="description" content="This page features an epoch convertor interface where you select a date and immediately see its conversion values for all six supported calendars including Persian and Arabic systems.">
+
+    <!-- :::::::::::::::::::::::::: FAVICON & STYLES :::::::::::::::::::::::::: -->
+    <link rel="stylesheet" href="assets/lume.css">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+    <!-- :::::::::::::::::::::::::: OPEN GRAPH :::::::::::::::::::::::::: -->
+
+    <!-- :::::::::::::::::::::::::: TWITTER CARD :::::::::::::::::::::::::: -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Epoch Convertor | Lume">
+    
+    <!-- :::::::::::::::::::::::::: CANONICAL & HREFLANG :::::::::::::::::::::::::: -->
+    <link rel="canonical" href="https://lume.arminsilatani.com/">
+
+  <!-- :::::::::::::::::::::::::: SCHEMA :::::::::::::::::::::::::: -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "#person",
+      "name": "Armin Silatani",
+      "givenName": "Armin",
+      "familyName": "Silatani",
+      "jobTitle": "Digital Marketing Specialist",
+      "description": "Professional website design, SEO services, and Google Ads — provided by Armin Silatani. Free consultation.",
+      "url": "https://arminsilatani.com/",
+      "email": "contact@arminsilatani.com",
+      "telephone": "+989125759466",
+      "sameAs": [
+        "https://www.linkedin.com/in/arminsilatani/",
+        "https://github.com/Arminsilatani",
+        "https://www.instagram.com/arminsilatani",
+        "https://t.me/ArminSilatani",
+        "https://wa.me/+989125759466"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "#website",
+      "url": "https://arminsilatani.com/",
+      "name": "Armin Silatani",
+      "description": "Professional website design, SEO services, and Google Ads — provided by Armin Silatani. Free consultation.",
+      "publisher": {
+        "@id": "#person"
+      },
+      "inLanguage": ["fa", "en", "ar", "tr", "de", "it"]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "#webpage",
+      "url": "https://lume.arminsilatani.com/",
+      "name": "Lume Epoch Converter",
+      "description": "This page features an epoch convertor interface where you select a date and immediately see its conversion values for all six supported calendars including Persian and Arabic systems.",
+      "inLanguage": "en",
+      "author": {
+        "@id": "#person"
+      },
+      "isPartOf": {
+        "@id": "#website"
+      },
+      "mainEntity": {
+        "@id": "#webapp"
+      }
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "#webapp",
+      "url": "https://lume.arminsilatani.com/",
+      "name": "Lume Epoch Converter",
+      "description": "This page features an epoch convertor interface where you select a date and immediately see its conversion values for all six supported calendars including Persian and Arabic systems.",
+      "applicationCategory": "UtilityApplication",
+      "operatingSystem": "Web",
+      "author": {
+        "@id": "#person"
+      },
+      "isPartOf": {
+        "@id": "#website"
+      }
+    }
+  ]
+}
+    </script>
+</head>
+<body>
+    <!-- ------------------------- HEADER ------------------------- -->
+    <header class="glass-header">
+        <div class="header-inner">
+            <img src="assets/Lu.svg"
+                 alt="Lume Logo"
+                 class="header-logo"
+                 onerror="this.style.display='none'">
+            <div class="header-text">
+                <h1 class="tool-name">Lume</h1>
+                <h2 class="tool-tagline">Epoch Converter</h2>
+            </div>
+        </div>
+        <p class="tool-description">Convert any date across six calendars: Persian, Arabic, English, Turkish, German, and Italian.</p>
+    </header>
+
+    <!-- ------------------------- MAIN CONVERTER ------------------------- -->
+    <main class="converter">
+        <section class="input-panel">
+            <div class="input-group">
+                <label for="source-calendar">Source Calendar</label>
+                <select id="source-calendar"></select>
+            </div>
+            <div class="date-fields">
+                <div class="field">
+                    <label for="month-select">Month</label>
+                    <select id="month-select"></select>
+                </div>
+                <div class="field">
+                    <label for="day-select">Day</label>
+                    <select id="day-select"></select>
+                </div>
+                <div class="field">
+                    <label for="year-input">Year</label>
+                    <input type="number" id="year-input" min="1" max="9999" value="2026">
+                </div>
+            </div>
+            <div class="btn-row">
+                <button id="convert-btn" class="btn-accent">Convert</button>
+                <button id="today-btn" class="btn-today">Today</button>
+            </div>
+            <p id="error-msg" class="error" aria-live="polite"></p>
+        </section>
+
+        <section class="output-panel" id="output-panel">
+            <!-- dynamically filled -->
+        </section>
+    </main>
+
+    <!-- ------------------------- FOOTER ------------------------- -->
+    <footer class="footer">
+        <div class="footer-signature">
+            <a href="https://arminsilatani.com/en/"
+               target="_blank"
+               rel="noopener noreferrer"
+               title="Armin Silatani | Official Website">
+                <span class="crafted">crafted by</span>
+                <img src="assets/ArminSilatani.svg"
+                     alt="Armin Silatani"
+                     class="signature">
+            </a>
+        </div>
+    </footer>
+
+    <!-- :::::::::::::::::::::::::: SCRIPTS :::::::::::::::::::::::::: -->
+    <script src="assets/lume.js" defer></script>
+</body>
+</html>
