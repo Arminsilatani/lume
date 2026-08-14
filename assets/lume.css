@@ -1,12 +1,4 @@
-/*
-  ****************************************************
-  *  Author: Armin Silatani
-  *  Date: 2026-05-23
-  *  Version: 3.0.0
-  ****************************************************
-*/
-
-/* =========================== FONTS ============================ */
+/* :::::::::::::::::::::::::: FONTS :::::::::::::::::::::::::: */
 @font-face {
   font-family: "Kalameh";
   src:
@@ -27,7 +19,7 @@
   font-display: swap;
 }
 
-/* =========================== VARIABLES ============================ */
+/* :::::::::::::::::::::::::: VARIABLES :::::::::::::::::::::::::: */
 :root {
   --accent: #00e5ff;
   --text: #f5f5f5;
@@ -41,22 +33,23 @@
   --loader-anim-speed: 1.5s;
 }
 
-/* =========================== RESET ============================ */
+/* :::::::::::::::::::::::::: RESET :::::::::::::::::::::::::: */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-/* =========================== UTILITY ============================ */
+/* :::::::::::::::::::::::::: UTILITY :::::::::::::::::::::::::: */
 .hidden {
   display: none !important;
 }
+
 .app-hidden {
   display: none !important;
 }
 
-/* =========================== BODY ============================ */
+/* :::::::::::::::::::::::::: BODY :::::::::::::::::::::::::: */
 body {
   font-family: "Kalameh", sans-serif;
   background: var(--bg);
@@ -68,7 +61,7 @@ body {
   padding: 0 16px;
 }
 
-/* =========================== NEON DOTS LOADER ============================ */
+/* :::::::::::::::::::::::::: NEON DOTS LOADER :::::::::::::::::::::::::: */
 .fullpage-loader {
   position: fixed;
   inset: 0;
@@ -101,34 +94,42 @@ body {
   animation-delay: 0s;
   animation-duration: calc(var(--loader-anim-speed) * 0.8);
 }
+
 .lds-grid div:nth-child(2) {
   animation-delay: calc(var(--loader-anim-speed) * 0.2);
   animation-duration: calc(var(--loader-anim-speed) * 0.93);
 }
+
 .lds-grid div:nth-child(3) {
   animation-delay: calc(var(--loader-anim-speed) * 0.47);
   animation-duration: calc(var(--loader-anim-speed) * 0.73);
 }
+
 .lds-grid div:nth-child(4) {
   animation-delay: calc(var(--loader-anim-speed) * 0.07);
   animation-duration: calc(var(--loader-anim-speed) * 0.87);
 }
+
 .lds-grid div:nth-child(5) {
   animation-delay: calc(var(--loader-anim-speed) * 0.33);
   animation-duration: calc(var(--loader-anim-speed) * 1.07);
 }
+
 .lds-grid div:nth-child(6) {
   animation-delay: calc(var(--loader-anim-speed) * 0.13);
   animation-duration: calc(var(--loader-anim-speed) * 0.8);
 }
+
 .lds-grid div:nth-child(7) {
   animation-delay: calc(var(--loader-anim-speed) * 0.53);
   animation-duration: calc(var(--loader-anim-speed) * 1);
 }
+
 .lds-grid div:nth-child(8) {
   animation-delay: calc(var(--loader-anim-speed) * 0.27);
   animation-duration: calc(var(--loader-anim-speed) * 0.87);
 }
+
 .lds-grid div:nth-child(9) {
   animation-delay: calc(var(--loader-anim-speed) * 0.4);
   animation-duration: calc(var(--loader-anim-speed) * 0.73);
@@ -153,7 +154,7 @@ body {
   }
 }
 
-/* =========================== GLASS MODALS =========================== */
+/* :::::::::::::::::::::::::: GLASS MODALS :::::::::::::::::::::::::: */
 body.modal-open {
   overflow: hidden;
 }
@@ -186,6 +187,7 @@ body.modal-open {
   animation: modalIn 0.22s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
 }
+
 .auth-overlay .modal-content {
   max-width: 380px;
 }
@@ -217,6 +219,7 @@ body.modal-open {
   border: none;
   transition: color 0.2s;
 }
+
 .close-modal:hover {
   color: #fff;
 }
@@ -232,30 +235,33 @@ body.modal-open {
   }
 }
 
-/* =========================== AUTH HEADER =========================== */
+/* :::::::::::::::::::::::::: AUTH HEADER :::::::::::::::::::::::::: */
 .auth-header {
   margin-bottom: 24px;
   text-align: center;
 }
+
 .auth-logo {
   display: block;
   width: 56px;
   height: auto;
   margin: 0 auto 14px;
 }
+
 .auth-branding {
   color: var(--text);
   font-size: 1.6rem;
   font-weight: 900;
   margin: 0 0 6px;
 }
+
 .auth-subtitle {
   color: var(--subtle);
   font-size: 0.85rem;
   margin: 0;
 }
 
-/* =========================== AUTH INPUTS & BUTTONS =========================== */
+/* :::::::::::::::::::::::::: AUTH INPUTS & BUTTONS :::::::::::::::::::::::::: */
 .auth-input {
   width: 100%;
   margin-bottom: 12px;
@@ -266,6 +272,7 @@ body.modal-open {
   color: var(--text);
   font-size: 14px;
 }
+
 .auth-input:focus {
   border-color: var(--accent);
   background: rgba(255, 143, 209, 0.04);
@@ -283,20 +290,24 @@ body.modal-open {
     filter 0.2s,
     transform 0.1s;
 }
+
 .auth-btn--primary {
   background: var(--accent);
   color: #1b1017;
 }
+
 .auth-btn--secondary {
   background: transparent;
   border: 1px solid var(--border);
   color: var(--text);
 }
+
 .auth-btn--small {
   width: auto;
   padding: 8px 14px;
   font-size: 0.85rem;
 }
+
 .auth-row {
   display: flex;
   justify-content: space-between;
@@ -304,22 +315,25 @@ body.modal-open {
   gap: 10px;
 }
 
-/* =========================== AUTH MESSAGES & LINKS =========================== */
+/* :::::::::::::::::::::::::: AUTH MESSAGES & LINKS :::::::::::::::::::::::::: */
 .auth-error {
   color: #ff5555;
   font-size: 0.8rem;
   margin: 8px 0 12px;
 }
+
 .auth-link-row {
   margin-top: 14px;
   font-size: 0.85rem;
   color: #888;
 }
+
 .auth-link {
   color: var(--accent);
   text-decoration: none;
   font-weight: 500;
 }
+
 .auth-link:hover {
   text-decoration: underline;
 }
@@ -329,21 +343,24 @@ body.modal-open {
   margin-bottom: 16px;
   font-size: 1.2rem;
 }
+
 .auth-reset-desc {
   font-size: 0.85rem;
   color: #888;
   margin: 0 0 16px;
 }
+
 .auth-forgot-message {
   font-size: 0.8rem;
   margin: 10px 0;
 }
 
-/* =========================== STEPS =========================== */
+/* :::::::::::::::::::::::::: STEPS :::::::::::::::::::::::::: */
 .auth-step {
   display: none;
   text-align: left;
 }
+
 .auth-step--active {
   display: block;
 }
@@ -359,7 +376,7 @@ body.modal-open {
   word-break: break-all;
 }
 
-/* =========================== HEADER ============================ */
+/* :::::::::::::::::::::::::: HEADER :::::::::::::::::::::::::: */
 .glass-header {
   background: rgba(255, 255, 255, 0.03);
   backdrop-filter: blur(10px);
@@ -412,7 +429,7 @@ body.modal-open {
   line-height: 1.5;
 }
 
-/* =========================== CONVERTER ============================ */
+/* :::::::::::::::::::::::::: CONVERTER :::::::::::::::::::::::::: */
 .converter {
   width: 100%;
   max-width: 800px;
@@ -474,6 +491,7 @@ select {
 input[type="number"] {
   -moz-appearance: textfield;
 }
+
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
@@ -555,7 +573,7 @@ select option {
   min-height: 18px;
 }
 
-/* =========================== OUTPUT PANEL ============================ */
+/* :::::::::::::::::::::::::: OUTPUT PANEL :::::::::::::::::::::::::: */
 .output-panel {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -610,7 +628,7 @@ select option {
   opacity: 1;
 }
 
-/* =========================== FOOTER ============================ */
+/* :::::::::::::::::::::::::: FOOTER :::::::::::::::::::::::::: */
 .footer {
   padding: 30px 16px;
   display: flex;
@@ -661,7 +679,7 @@ select option {
   flex-wrap: nowrap;
 }
 
-/* =========================== MEDIA QUERIES ============================ */
+/* :::::::::::::::::::::::::: MEDIA QUERIES :::::::::::::::::::::::::: */
 @media (max-width: 500px) {
   .date-fields {
     flex-direction: column;
@@ -683,6 +701,8 @@ select option {
     font-size: 20px;
   }
 }
+
+/* :::::::::::::::::::::::::: APP CONTAINER :::::::::::::::::::::::::: */
 #app-container {
   display: flex;
   flex-direction: column;

@@ -1,10 +1,3 @@
-<!--
-  ****************************************************
-  *  Author: Armin Silatani
-  *  Date: 2026-05-23
-  *  Version: 3.0.0
-  ****************************************************
--->
 <!doctype html>
 <html lang="en" dir="ltr">
   <head>
@@ -61,7 +54,9 @@
             "url": "https://arminsilatani.com/",
             "name": "Armin Silatani",
             "description": "Professional website design, SEO services, and Google Ads — provided by Armin Silatani. Free consultation.",
-            "publisher": { "@id": "#person" },
+            "publisher": {
+              "@id": "#person"
+            },
             "inLanguage": ["fa", "en", "ar", "tr", "de", "it"]
           },
           {
@@ -71,9 +66,15 @@
             "name": "Lume Epoch Converter",
             "description": "This page features an epoch convertor interface where you select a date and immediately see its conversion values for all eight supported calendars including Persian and Arabic systems.",
             "inLanguage": "en",
-            "author": { "@id": "#person" },
-            "isPartOf": { "@id": "#website" },
-            "mainEntity": { "@id": "#webapp" }
+            "author": {
+              "@id": "#person"
+            },
+            "isPartOf": {
+              "@id": "#website"
+            },
+            "mainEntity": {
+              "@id": "#webapp"
+            }
           },
           {
             "@type": "WebApplication",
@@ -83,15 +84,19 @@
             "description": "This page features an epoch convertor interface where you select a date and immediately see its conversion values for all eight supported calendars including Persian and Arabic systems.",
             "applicationCategory": "UtilityApplication",
             "operatingSystem": "Web",
-            "author": { "@id": "#person" },
-            "isPartOf": { "@id": "#website" }
+            "author": {
+              "@id": "#person"
+            },
+            "isPartOf": {
+              "@id": "#website"
+            }
           }
         ]
       }
     </script>
   </head>
   <body>
-    <!-- Neon Dots Full‑Page Loader -->
+    <!-- :::::::::::::::::::::::::: NEON DOTS FULL-PAGE LOADER :::::::::::::::::::::::::: -->
     <div id="initial-loader" class="fullpage-loader">
       <div class="lds-grid">
         <div></div>
@@ -106,10 +111,9 @@
       </div>
     </div>
 
-    <!-- Auth Overlay (modal) -->
+    <!-- :::::::::::::::::::::::::: AUTH OVERLAY :::::::::::::::::::::::::: -->
     <div id="auth-overlay" class="modal auth-overlay">
       <div class="modal-content auth-modal-content">
-        <!-- Branding (always visible) -->
         <div id="auth-header" class="auth-header">
           <img
             src="/assets/Lume.svg"
@@ -121,7 +125,7 @@
           <p class="auth-subtitle">Convert any date</p>
         </div>
 
-        <!-- Step 1: Email -->
+        <!-- :::::::::::::::::::::::::: AUTH STEP 1 EMAIL :::::::::::::::::::::::::: -->
         <div id="step-1" class="auth-step auth-step--active">
           <input
             type="email"
@@ -136,7 +140,7 @@
           </button>
         </div>
 
-        <!-- Step 2: Login -->
+        <!-- :::::::::::::::::::::::::: AUTH STEP 2 LOGIN :::::::::::::::::::::::::: -->
         <div id="step-2-login" class="auth-step">
           <p id="login-email-display" class="auth-email-display"></p>
           <input
@@ -164,7 +168,7 @@
           </p>
         </div>
 
-        <!-- Step 2: Register -->
+        <!-- :::::::::::::::::::::::::: AUTH STEP 2 REGISTER :::::::::::::::::::::::::: -->
         <div id="step-2-register" class="auth-step">
           <input
             type="email"
@@ -211,7 +215,7 @@
           </div>
         </div>
 
-        <!-- Forgot password -->
+        <!-- :::::::::::::::::::::::::: AUTH FORGOT PASSWORD :::::::::::::::::::::::::: -->
         <div id="step-forgot" class="auth-step">
           <h3 class="auth-reset-title">Reset Password</h3>
           <p class="auth-reset-desc">
@@ -239,9 +243,9 @@
       </div>
     </div>
 
-    <!-- App Container (visible by default, no forced login) -->
+    <!-- :::::::::::::::::::::::::: APP CONTAINER :::::::::::::::::::::::::: -->
     <div id="app-container">
-      <!-- Sidebar Component -->
+      <!-- :::::::::::::::::::::::::: SIDEBAR :::::::::::::::::::::::::: -->
       <sidebar-component current-app="Lume">
         <div slot="app-content">
           <div id="tool-sidebar-content">
@@ -251,7 +255,7 @@
         </div>
       </sidebar-component>
 
-      <!-- Main Tool UI -->
+      <!-- :::::::::::::::::::::::::: HEADER :::::::::::::::::::::::::: -->
       <header class="glass-header">
         <div class="header-inner">
           <img
@@ -271,6 +275,7 @@
         </p>
       </header>
 
+      <!-- :::::::::::::::::::::::::: CONVERTER :::::::::::::::::::::::::: -->
       <main class="converter">
         <section class="input-panel">
           <div class="input-group">
@@ -304,9 +309,7 @@
           <p id="error-msg" class="error" aria-live="polite"></p>
         </section>
 
-        <section class="output-panel" id="output-panel">
-          <!-- dynamically filled -->
-        </section>
+        <section class="output-panel" id="output-panel"></section>
       </main>
 
       <footer class="footer">
@@ -328,7 +331,7 @@
       </footer>
     </div>
 
-    <!-- Scripts -->
+    <!-- :::::::::::::::::::::::::: SCRIPTS :::::::::::::::::::::::::: -->
     <script src="assets/supabase.min.js" defer></script>
     <script
       src="https://arminsilatani.github.io/tools/assets/sidebar-component.js"

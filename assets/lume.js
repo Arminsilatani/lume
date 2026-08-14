@@ -1,24 +1,16 @@
-/*
- ****************************************************
- *  Author: Armin Silatani
- *  Date: 2026-05-23
- *  Version: 3.0.0
- ****************************************************
- */
-
-/* =========================== SUPABASE CLIENT =========================== */
+/* :::::::::::::::::::::::::: SUPABASE CLIENT :::::::::::::::::::::::::: */
 const SUPABASE_URL = "https://vzqicidepdmraygulrey.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_kqRWgOmLISOE2EuLL1s8fw_WN6FJRTI";
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-/* =========================== GLOBAL STATE =========================== */
+/* :::::::::::::::::::::::::: GLOBAL STATE :::::::::::::::::::::::::: */
 let currentUser = null;
 let currentProfile = null;
 let currentUserRole = "public";
 let sidebarComponent = null;
 let epochInitialized = false;
 
-/* =========================== LOADER HELPERS =========================== */
+/* :::::::::::::::::::::::::: LOADER HELPERS :::::::::::::::::::::::::: */
 function showGlobalLoader() {
   const loader = document.getElementById("initial-loader");
   if (loader) loader.classList.remove("hidden");
@@ -29,7 +21,7 @@ function hideGlobalLoader() {
   if (loader) loader.classList.add("hidden");
 }
 
-/* =========================== MODAL HELPERS =========================== */
+/* :::::::::::::::::::::::::: MODAL HELPERS :::::::::::::::::::::::::: */
 function openModal(modal) {
   modal.style.display = "flex";
   document.body.classList.add("modal-open");
@@ -40,7 +32,7 @@ function closeModal(modal) {
   document.body.classList.remove("modal-open");
 }
 
-/* =========================== STEP SWITCHING =========================== */
+/* :::::::::::::::::::::::::: STEP SWITCHING :::::::::::::::::::::::::: */
 function showAuthStep(stepId) {
   document
     .querySelectorAll(".auth-step")
@@ -48,7 +40,7 @@ function showAuthStep(stepId) {
   document.getElementById(stepId).classList.add("auth-step--active");
 }
 
-/* =========================== EMAIL EXISTS CHECK =========================== */
+/* :::::::::::::::::::::::::: EMAIL EXISTS CHECK :::::::::::::::::::::::::: */
 async function checkEmailExists(email) {
   const { data, error } = await supabase.functions.invoke("check-email", {
     body: { email },
@@ -57,7 +49,7 @@ async function checkEmailExists(email) {
   return data.exists;
 }
 
-/* =========================== PROFILE BUILDER =========================== */
+/* :::::::::::::::::::::::::: PROFILE BUILDER :::::::::::::::::::::::::: */
 async function buildCurrentProfile(user) {
   const { data: profileRow } = await supabase
     .from("profiles")
@@ -76,7 +68,7 @@ async function buildCurrentProfile(user) {
   };
 }
 
-/* =========================== SIDEBAR ACCESS =========================== */
+/* :::::::::::::::::::::::::: SIDEBAR ACCESS :::::::::::::::::::::::::: */
 function getSidebarComponent() {
   if (!sidebarComponent) {
     sidebarComponent = document.querySelector("sidebar-component");
@@ -92,14 +84,13 @@ function getSidebarComponent() {
       sidebarComponent.addEventListener("today-item-click", (e) => {
         const { eventId, date } = e.detail;
         console.log("Today item clicked:", eventId, date);
-        // Navigate to event detail if needed
       });
     }
   }
   return sidebarComponent;
 }
 
-/* =========================== SIDEBAR SYNC =========================== */
+/* :::::::::::::::::::::::::: SIDEBAR SYNC :::::::::::::::::::::::::: */
 function syncSidebarComponent() {
   const comp = getSidebarComponent();
   if (!comp || typeof comp.setUser !== "function") return;
@@ -114,7 +105,7 @@ function syncSidebarComponent() {
   comp.setEvents([]);
   updateNotificationDot(comp);
 
-  // Force sidebar nav visibility (fix for shadow DOM hidden issue)
+  // Force sidebar nav visibility.
   const nav = comp.shadowRoot?.getElementById("sidebar-nav");
   if (nav) nav.style.display = "block";
 }
@@ -135,17 +126,17 @@ async function updateNotificationDot(comp) {
   comp.setNotificationDot(hasNotifications);
 }
 
-/* =========================== LOGOUT =========================== */
+/* :::::::::::::::::::::::::: LOGOUT :::::::::::::::::::::::::: */
 async function logout() {
   await supabase.auth.signOut();
   currentUser = null;
   currentProfile = null;
   currentUserRole = "public";
   syncSidebarComponent();
-  // Do not hide app; user can continue using public features
+  // Do not hide the app; users can continue using public features.
 }
 
-/* =========================== AUTH FORM RESET =========================== */
+/* :::::::::::::::::::::::::: AUTH FORM RESET :::::::::::::::::::::::::: */
 function resetAuthForm() {
   document.getElementById("auth-email").value = "";
   document.getElementById("auth-password-login").value = "";
@@ -161,11 +152,11 @@ function resetAuthForm() {
   if (msg) msg.classList.add("hidden");
 }
 
-/* =========================== AUTH LISTENERS =========================== */
+/* :::::::::::::::::::::::::: AUTH LISTENERS :::::::::::::::::::::::::: */
 function setupAuthListeners() {
   const authOverlay = document.getElementById("auth-overlay");
 
-  /* ----- Continue ----- */
+  // Continue
   document
     .getElementById("auth-continue-btn")
     .addEventListener("click", async () => {
@@ -199,7 +190,7 @@ function setupAuthListeners() {
       }
     });
 
-  /* ----- Sign In ----- */
+  // Sign In
   document
     .getElementById("auth-signin-btn")
     .addEventListener("click", async () => {
@@ -230,10 +221,9 @@ function setupAuthListeners() {
 
       closeModal(authOverlay);
       syncSidebarComponent();
-      // App already visible; no need to remove app-hidden
     });
 
-  /* ----- Register ----- */
+  // Register
   document
     .getElementById("auth-register-btn")
     .addEventListener("click", async () => {
@@ -282,7 +272,7 @@ function setupAuthListeners() {
       closeModal(authOverlay);
     });
 
-  /* ----- Back buttons ----- */
+  // Back buttons
   document
     .getElementById("auth-back-to-email")
     .addEventListener("click", () => {
@@ -294,7 +284,7 @@ function setupAuthListeners() {
       showAuthStep("step-1");
     });
 
-  /* ----- Forgot password ----- */
+  // Forgot password
   document.getElementById("forgot-link").addEventListener("click", (e) => {
     e.preventDefault();
     showAuthStep("step-forgot");
@@ -338,11 +328,11 @@ function setupAuthListeners() {
     });
 }
 
-/* =========================== SESSION RESTORATION =========================== */
+/* :::::::::::::::::::::::::: SESSION RESTORATION :::::::::::::::::::::::::: */
 async function restoreSession() {
   showGlobalLoader();
 
-  // Handle URL tokens from email confirmation
+  // Handle URL tokens from email confirmation.
   const urlParams = new URLSearchParams(window.location.search);
   const accessToken = urlParams.get("access_token");
   const refreshToken = urlParams.get("refresh_token");
@@ -365,7 +355,7 @@ async function restoreSession() {
       currentUserRole = currentProfile?.role || "recruit";
       syncSidebarComponent();
     } else {
-      // No session: keep app visible, sidebar shows logged out state
+      // No session: keep app visible and show logged out state.
       syncSidebarComponent();
     }
   } catch (err) {
@@ -376,7 +366,7 @@ async function restoreSession() {
   }
 }
 
-/* =========================== EPOCH CONVERTER (TOOL UI) =========================== */
+/* :::::::::::::::::::::::::: EPOCH CONVERTER :::::::::::::::::::::::::: */
 function initEpochConverter() {
   if (epochInitialized) return;
   epochInitialized = true;
@@ -984,7 +974,7 @@ function initEpochConverter() {
   convert();
 }
 
-/* =========================== INITIALIZATION =========================== */
+/* :::::::::::::::::::::::::: INITIALIZATION :::::::::::::::::::::::::: */
 document.addEventListener("DOMContentLoaded", async () => {
   initEpochConverter();
 
