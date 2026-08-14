@@ -510,7 +510,7 @@ select option {
   border: none;
   padding: 12px 28px;
   border-radius: 10px;
-  font-weight: 900;
+  font-weight: 400;
   font-size: 15px;
   cursor: pointer;
   transition:
@@ -533,7 +533,7 @@ select option {
   color: var(--text);
   padding: 0 20px;
   border-radius: 10px;
-  font-weight: 600;
+  font-weight: 400;
   font-size: 14px;
   cursor: pointer;
   transition:
@@ -682,4 +682,15 @@ select option {
   .tool-name {
     font-size: 20px;
   }
+}
+#app-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  align-items: center;
+}
+
+.converter {
+  flex: 1 0 auto;
 }
