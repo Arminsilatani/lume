@@ -13,12 +13,16 @@ let epochInitialized = false;
 /* :::::::::::::::::::::::::: LOADER HELPERS :::::::::::::::::::::::::: */
 function showGlobalLoader() {
   const loader = document.getElementById("initial-loader");
-  if (loader) loader.classList.remove("hidden");
+  if (loader) {
+    loader.classList.remove("hidden");
+  }
 }
 
 function hideGlobalLoader() {
   const loader = document.getElementById("initial-loader");
-  if (loader) loader.classList.add("hidden");
+  if (loader) {
+    loader.classList.add("hidden");
+  }
 }
 
 /* :::::::::::::::::::::::::: MODAL HELPERS :::::::::::::::::::::::::: */
@@ -42,11 +46,17 @@ function showAuthStep(stepId) {
 
 /* :::::::::::::::::::::::::: EMAIL EXISTS CHECK :::::::::::::::::::::::::: */
 async function checkEmailExists(email) {
-  const { data, error } = await supabase.functions.invoke("check-email", {
-    body: { email },
-  });
-  if (error) throw error;
-  return data.exists;
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("email", email)
+    .maybeSingle();
+
+  if (error) {
+    return false;
+  }
+
+  return !!data;
 }
 
 /* :::::::::::::::::::::::::: PROFILE BUILDER :::::::::::::::::::::::::: */
@@ -78,22 +88,27 @@ function getSidebarComponent() {
         showAuthStep("step-1");
         openModal(document.getElementById("auth-overlay"));
       });
+
       sidebarComponent.addEventListener("logout-request", async () => {
         await logout();
       });
+
       sidebarComponent.addEventListener("today-item-click", (e) => {
         const { eventId, date } = e.detail;
         console.log("Today item clicked:", eventId, date);
       });
     }
   }
+
   return sidebarComponent;
 }
 
 /* :::::::::::::::::::::::::: SIDEBAR SYNC :::::::::::::::::::::::::: */
 function syncSidebarComponent() {
   const comp = getSidebarComponent();
-  if (!comp || typeof comp.setUser !== "function") return;
+  if (!comp || typeof comp.setUser !== "function") {
+    return;
+  }
 
   if (currentUser) {
     comp.setUser(currentUser, currentProfile);
@@ -103,28 +118,78 @@ function syncSidebarComponent() {
 
   comp.setTodayList([], []);
   comp.setEvents([]);
-  updateNotificationDot(comp);
+  updateNotificationDot();
+  removeUnwantedSidebarItems();
 
-  // Force sidebar nav visibility.
   const nav = comp.shadowRoot?.getElementById("sidebar-nav");
-  if (nav) nav.style.display = "block";
-}
-
-async function updateNotificationDot(comp) {
-  if (!comp || typeof comp.setNotificationDot !== "function") return;
-
-  let hasNotifications = false;
-  if (currentUser) {
-    const { data } = await supabase
-      .from("notifications")
-      .select("id")
-      .eq("user_id", currentUser.id)
-      .eq("is_read", false)
-      .limit(1);
-    if (data && data.length > 0) hasNotifications = true;
+  if (nav) {
+    nav.style.display = "block";
   }
-  comp.setNotificationDot(hasNotifications);
 }
+
+/* :::::::::::::::::::::::::: REMOVE UNWANTED SIDEBAR ITEMS :::::::::::::::::::::::::: */
+function removeUnwantedSidebarItems() {
+  // Remove the New Conversion button from light DOM.
+  const newItem = document.getElementById("tool-new-item");
+  if (newItem) {
+    newItem.remove();
+  }
+
+  // Remove the "No events today" message from shadow DOM.
+  const comp = getSidebarComponent();
+  if (!comp || !comp.shadowRoot) {
+    return;
+  }
+
+  const allDivs = comp.shadowRoot.querySelectorAll("div");
+  allDivs.forEach((div) => {
+    if (div.textContent.trim() === "No events today") {
+      div.remove();
+    }
+  });
+}
+
+/* :::::::::::::::::::::::::: NOTIFICATION DOT (Universal) :::::::::::::::::::::::::: */
+async function updateNotificationDot() {
+  const comp = getSidebarComponent();
+  if (!comp || typeof comp.setNotificationDot !== "function") {
+    return;
+  }
+
+  if (!currentUser || !currentUser.id) {
+    return;
+  }
+
+  try {
+    const todayIso = new Date().toISOString().slice(0, 10);
+
+    const [notifRes, ravloRes] = await Promise.all([
+      supabase
+        .from("notifications")
+        .select("id")
+        .eq("user_id", currentUser.id)
+        .eq("is_read", false)
+        .limit(1),
+
+      supabase
+        .from("ravlo")
+        .select("id")
+        .eq("user_id", currentUser.id)
+        .gte("start_date", todayIso)
+        .limit(1),
+    ]);
+
+    const hasNotifications = !notifRes.error && notifRes.data?.length > 0;
+    const hasUpcomingEvents = !ravloRes.error && ravloRes.data?.length > 0;
+
+    comp.setNotificationDot(hasNotifications || hasUpcomingEvents);
+  } catch (error) {
+    console.warn("[notification-dot] update failed:", error);
+    comp.setNotificationDot(false);
+  }
+}
+
+window.updateNotificationDot = updateNotificationDot;
 
 /* :::::::::::::::::::::::::: LOGOUT :::::::::::::::::::::::::: */
 async function logout() {
@@ -133,7 +198,6 @@ async function logout() {
   currentProfile = null;
   currentUserRole = "public";
   syncSidebarComponent();
-  // Do not hide the app; users can continue using public features.
 }
 
 /* :::::::::::::::::::::::::: AUTH FORM RESET :::::::::::::::::::::::::: */
@@ -144,19 +208,29 @@ function resetAuthForm() {
   document.getElementById("auth-confirm-password").value = "";
   document.getElementById("auth-first-name").value = "";
   document.getElementById("auth-last-name").value = "";
+
   ["auth-error-1", "auth-error-login", "auth-error-register"].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) el.classList.add("hidden");
+    if (el) {
+      el.classList.add("hidden");
+    }
   });
+
   const msg = document.getElementById("forgot-message");
-  if (msg) msg.classList.add("hidden");
+  if (msg) {
+    msg.classList.add("hidden");
+  }
 }
 
 /* :::::::::::::::::::::::::: AUTH LISTENERS :::::::::::::::::::::::::: */
 function setupAuthListeners() {
   const authOverlay = document.getElementById("auth-overlay");
+  authOverlay.addEventListener("click", (e) => {
+    if (e.target === authOverlay) {
+      closeModal(authOverlay);
+    }
+  });
 
-  // Continue
   document
     .getElementById("auth-continue-btn")
     .addEventListener("click", async () => {
@@ -169,6 +243,7 @@ function setupAuthListeners() {
         errorEl.classList.remove("hidden");
         return;
       }
+
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         errorEl.textContent = "Please enter a valid email.";
         errorEl.classList.remove("hidden");
@@ -177,6 +252,7 @@ function setupAuthListeners() {
 
       try {
         const exists = await checkEmailExists(email);
+
         if (exists) {
           document.getElementById("login-email-display").textContent = email;
           showAuthStep("step-2-login");
@@ -190,7 +266,6 @@ function setupAuthListeners() {
       }
     });
 
-  // Sign In
   document
     .getElementById("auth-signin-btn")
     .addEventListener("click", async () => {
@@ -209,6 +284,7 @@ function setupAuthListeners() {
         email,
         password,
       });
+
       if (error) {
         errorEl.textContent = error.message;
         errorEl.classList.remove("hidden");
@@ -223,7 +299,6 @@ function setupAuthListeners() {
       syncSidebarComponent();
     });
 
-  // Register
   document
     .getElementById("auth-register-btn")
     .addEventListener("click", async () => {
@@ -240,11 +315,13 @@ function setupAuthListeners() {
         errorEl.classList.remove("hidden");
         return;
       }
+
       if (password.length < 6) {
         errorEl.textContent = "Password must be at least 6 characters.";
         errorEl.classList.remove("hidden");
         return;
       }
+
       if (password !== confirm) {
         errorEl.textContent = "Passwords do not match.";
         errorEl.classList.remove("hidden");
@@ -269,22 +346,22 @@ function setupAuthListeners() {
       alert(
         "Registration successful! Please check your email to confirm your account.",
       );
+
       closeModal(authOverlay);
     });
 
-  // Back buttons
   document
     .getElementById("auth-back-to-email")
     .addEventListener("click", () => {
       showAuthStep("step-1");
     });
+
   document
     .getElementById("auth-back-to-email-2")
     .addEventListener("click", () => {
       showAuthStep("step-1");
     });
 
-  // Forgot password
   document.getElementById("forgot-link").addEventListener("click", (e) => {
     e.preventDefault();
     showAuthStep("step-forgot");
@@ -312,6 +389,7 @@ function setupAuthListeners() {
       });
 
       msg.classList.remove("hidden");
+
       if (error) {
         msg.textContent = error.message;
         msg.style.color = "var(--danger)";
@@ -332,10 +410,10 @@ function setupAuthListeners() {
 async function restoreSession() {
   showGlobalLoader();
 
-  // Handle URL tokens from email confirmation.
   const urlParams = new URLSearchParams(window.location.search);
   const accessToken = urlParams.get("access_token");
   const refreshToken = urlParams.get("refresh_token");
+
   if (accessToken && refreshToken) {
     try {
       await supabase.auth.setSession({ access_token, refresh_token });
@@ -349,13 +427,13 @@ async function restoreSession() {
     const {
       data: { session },
     } = await supabase.auth.getSession();
+
     if (session?.user) {
       currentUser = session.user;
       currentProfile = await buildCurrentProfile(currentUser);
       currentUserRole = currentProfile?.role || "recruit";
       syncSidebarComponent();
     } else {
-      // No session: keep app visible and show logged out state.
       syncSidebarComponent();
     }
   } catch (err) {
@@ -368,7 +446,9 @@ async function restoreSession() {
 
 /* :::::::::::::::::::::::::: EPOCH CONVERTER :::::::::::::::::::::::::: */
 function initEpochConverter() {
-  if (epochInitialized) return;
+  if (epochInitialized) {
+    return;
+  }
   epochInitialized = true;
 
   // Month names
@@ -472,7 +552,7 @@ function initEpochConverter() {
     "Pagume",
   ];
 
-  // Source configuration
+  // Calendar sources
   const sources = [
     {
       value: "gregorian-en",
@@ -498,11 +578,19 @@ function initEpochConverter() {
       type: "gregorian",
       lang: "it",
     },
-    { value: "persian", label: "Persian (Solar Hijri)", type: "persian" },
-    { value: "hijri", label: "Arabic (Hijri)", type: "hijri" },
+    {
+      value: "persian",
+      label: "Persian (Solar Hijri)",
+      type: "persian",
+    },
+    {
+      value: "hijri",
+      label: "Arabic (Hijri)",
+      type: "hijri",
+    },
   ];
 
-  // DOM refs
+  // DOM references
   const sourceSelect = document.getElementById("source-calendar");
   const monthSelect = document.getElementById("month-select");
   const daySelect = document.getElementById("day-select");
@@ -515,16 +603,35 @@ function initEpochConverter() {
   // Helper functions
   function getMonthNamesBySource(value) {
     const src = sources.find((s) => s.value === value);
-    if (!src) return englishMonths;
-    if (src.type === "gregorian") {
-      if (src.lang === "en") return englishMonths;
-      if (src.lang === "tr") return turkishMonths;
-      if (src.lang === "de") return germanMonths;
-      if (src.lang === "it") return italianMonths;
+
+    if (!src) {
       return englishMonths;
     }
-    if (src.type === "persian") return persianMonths;
-    if (src.type === "hijri") return arabicMonths;
+
+    if (src.type === "gregorian") {
+      if (src.lang === "en") {
+        return englishMonths;
+      }
+      if (src.lang === "tr") {
+        return turkishMonths;
+      }
+      if (src.lang === "de") {
+        return germanMonths;
+      }
+      if (src.lang === "it") {
+        return italianMonths;
+      }
+      return englishMonths;
+    }
+
+    if (src.type === "persian") {
+      return persianMonths;
+    }
+
+    if (src.type === "hijri") {
+      return arabicMonths;
+    }
+
     return englishMonths;
   }
 
@@ -549,7 +656,6 @@ function initEpochConverter() {
     }
   }
 
-  // Date conversion algorithms
   function gregorianToJalali(gy, gm, gd) {
     const gdm = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
     let gy2 = gm > 2 ? gy + 1 : gy;
@@ -565,11 +671,15 @@ function initEpochConverter() {
     days %= 12053;
     jy += 4 * Math.floor(days / 1461);
     days %= 1461;
+
     if (days > 365) {
       jy += Math.floor((days - 1) / 365);
       days = (days - 1) % 365;
     }
-    let jm, jd;
+
+    let jm;
+    let jd;
+
     if (days < 186) {
       jm = 1 + Math.floor(days / 31);
       jd = 1 + (days % 31);
@@ -577,6 +687,7 @@ function initEpochConverter() {
       jm = 7 + Math.floor((days - 186) / 30);
       jd = 1 + ((days - 186) % 30);
     }
+
     return { jy, jm, jd };
   }
 
@@ -591,17 +702,23 @@ function initEpochConverter() {
       (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
     let gy = 400 * Math.floor(days / 146097);
     days %= 146097;
+
     if (days > 36524) {
       gy += 100 * Math.floor(--days / 36524);
       days %= 36524;
-      if (days >= 365) days++;
+      if (days >= 365) {
+        days++;
+      }
     }
+
     gy += 4 * Math.floor(days / 1461);
     days %= 1461;
+
     if (days > 365) {
       gy += Math.floor((days - 1) / 365);
       days = (days - 1) % 365;
     }
+
     let gd = days + 1;
     const sal_a = [
       0,
@@ -618,11 +735,15 @@ function initEpochConverter() {
       30,
       31,
     ];
+
     let gm;
     for (gm = 1; gm <= 12; gm++) {
-      if (gd <= sal_a[gm]) break;
+      if (gd <= sal_a[gm]) {
+        break;
+      }
       gd -= sal_a[gm];
     }
+
     return { gy, gm, gd };
   }
 
@@ -690,7 +811,10 @@ function initEpochConverter() {
     const jdn = gregorianToJDN(gy, gm, gd);
     const ethiopianEpoch = 1724221;
     let daysSinceEpoch = jdn - ethiopianEpoch;
-    if (daysSinceEpoch < 0) return null;
+
+    if (daysSinceEpoch < 0) {
+      return null;
+    }
 
     let year = 1;
     while (true) {
@@ -703,7 +827,9 @@ function initEpochConverter() {
       }
     }
 
-    let month, day;
+    let month;
+    let day;
+
     if (daysSinceEpoch < 360) {
       month = Math.floor(daysSinceEpoch / 30) + 1;
       day = (daysSinceEpoch % 30) + 1;
@@ -711,6 +837,7 @@ function initEpochConverter() {
       month = 13;
       day = daysSinceEpoch - 360 + 1;
     }
+
     return { ey: year, em: month, ed: day };
   }
 
@@ -734,6 +861,7 @@ function initEpochConverter() {
         return `${era.name} ${yearInEra}`;
       }
     }
+
     return `${gy}`;
   }
 
@@ -766,6 +894,7 @@ function initEpochConverter() {
           textarea.select();
           const success = document.execCommand("copy");
           document.body.removeChild(textarea);
+
           if (success) {
             resolve();
           } else {
@@ -782,7 +911,10 @@ function initEpochConverter() {
     errorMsg.textContent = "";
     const sourceVal = sourceSelect.value;
     const src = sources.find((s) => s.value === sourceVal);
-    if (!src) return;
+
+    if (!src) {
+      return;
+    }
 
     const monthIdx = parseInt(monthSelect.value, 10);
     const day = parseInt(daySelect.value, 10);
@@ -800,6 +932,7 @@ function initEpochConverter() {
     }
 
     let gregorianDate;
+
     if (src.type === "gregorian") {
       const m = monthIdx + 1;
       if (!isValidGregorian(year, m, day)) {
@@ -849,7 +982,9 @@ function initEpochConverter() {
       }
     }
 
-    if (!gregorianDate) return;
+    if (!gregorianDate) {
+      return;
+    }
 
     const g = gregorianDate;
     const persian = gregorianToJalali(g.gy, g.gm, g.gd);
@@ -920,9 +1055,14 @@ function initEpochConverter() {
 
   outputPanel.addEventListener("click", (e) => {
     const card = e.target.closest(".date-card");
-    if (!card) return;
+    if (!card) {
+      return;
+    }
+
     const dateText = card.querySelector(".card-date").textContent.trim();
-    if (!dateText) return;
+    if (!dateText) {
+      return;
+    }
 
     copyTextToClipboard(dateText)
       .then(() => {
@@ -948,7 +1088,9 @@ function initEpochConverter() {
 
     const sourceVal = sourceSelect.value;
     const src = sources.find((s) => s.value === sourceVal);
-    if (!src) return;
+    if (!src) {
+      return;
+    }
 
     if (src.type === "gregorian") {
       setInputValues(gy, now.getMonth(), gd);
